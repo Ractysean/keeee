@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>KenyaCrafts — African Artifacts & Wears</title>
+<style>
+:root{--accent:#b33a2e;--muted:#666;--card:#fff;--bg:#f5f5f7}
+*{box-sizing:border-box}
+body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0;background:var(--bg);color:#111}
+header{background:linear-gradient(90deg,#fff 0%, #f8f7f9 100%);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;box-shadow:0 2px 6px rgba(0,0,0,0.03);position:sticky;top:0;z-index:999;}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:10px;background:conic-gradient(from 120deg,var(--accent),#f4a261, #ffcf66);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+h1{margin:0;font-size:18px}
+nav{display:flex;gap:12px;align-items:center}
+nav button{background:none;border:1px solid transparent;padding:8px 12px;border-radius:8px;cursor:pointer}
+.container{max-width:1100px;margin:28px auto;padding:0 18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(20,20,30,0.06);display:flex;flex-direction:column;gap:12px}
+.imgwrap{height:220px;border-radius:10px;overflow:hidden;background:#eee}
+.imgwrap img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{display:flex;justify-content:space-between;align-items:center}
+.price{font-weight:700;color:var(--accent)}
+.add{background:var(--accent);color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+.added{background:green !important;cursor:not-allowed;}
+.cart-panel{position:fixed;right:18px;bottom:18px;width:360px;max-width:92vw;border-radius:12px;box-shadow:0 14px 40px rgba(10,10,20,0.2);background:white;padding:12px;transform:translateY(0);z-index:999;}
+.cart-header{display:flex;justify-content:space-between;align-items:center}
+.cart-list{max-height:320px;overflow:auto;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.cart-item{display:flex;gap:10px;align-items:center}
+.cart-item img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{border:1px solid #ddd;background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer}
+.checkout{margin-top:12px;border-top:1px dashed #eee;padding-top:12px}
+input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e6e9;margin-top:6px}
+.muted{color:var(--muted);font-size:13px}
+footer{padding:18px;text-align:center;color:var(--muted);margin-top:28px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px;background:linear-gradient(90deg,#fff, #fff);border-radius:12px;margin-bottom:18px}
+.hero .lead{max-width:640px}
+.hero h2{margin:0 0 6px 0}
+.filters{display:flex;gap:8px;align-items:center}
+.badge{background:#fff;padding:6px 10px;border-radius:999px;border:1px solid #eee}
+.small{font-size:13px;color:var(--muted)}
+
+/* Product modal */
+#product-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:1000;padding:12px}
+.modal-content{background:white;border-radius:12px;max-width:600px;width:100%;padding:18px;position:relative;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+#modal-main-img{width:100%;border-radius:10px;object-fit:cover;max-height:400px}
+#thumbnails{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+#thumbnails img{height:50px;width:50px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent}
+#thumbnails img.active{border-color:var(--accent)}
+#close-modal{position:absolute;top:12px;right:12px;border:none;background:#b33a2e;color:white;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:16px}
+#prev-img,#next-img{position:absolute;top:50%;transform:translateY(-50%);background:#b33a2e;color:white;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:18px}
+#prev-img{left:8px} #next-img{right:8px}
+
+@media (max-width:480px){
+  .grid{grid-template-columns:1fr}
+  #modal-main-img{max-height:250px}
+  .hero{flex-direction:column;gap:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">KC</div>
+    <div>
+      <h1>KenyaCrafts</h1>
+      <div class="small">Authentic Kenyan artifacts & African wears — ships worldwide</div>
+    </div>
+  </div>
+  <nav>
+    <button id="view-all">All Products</button>
+    <button id="view-arts">Artifacts</button>
+    <button id="view-wears">African Wears</button>
+    <button id="open-cart">Cart (<span id="cart-count">0</span>)</button>
+  </nav>
+</header>
+
+<main class="container">
+  <div class="hero">
+    <div class="lead">
+      <h2>Handmade. Ethically sourced. Ready to ship worldwide.</h2>
+      <p class="small">Click products to add to cart. Use the checkout form to enter shipping address — we provide a simple DHL estimate tool in the checkout.</p>
+    </div>
+    <div class="filters">
+      <div class="badge">Curated</div>
+      <div class="badge">Secure Checkout</div>
+      <div class="badge">DHL Estimates</div>
+    </div>
+  </div>
+
+  <section id="products" class="grid"></section>
+
+  <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;">
+    <div class="card" style="flex:1;min-width:280px;">
+      <h3 style="margin:0">How shipping works</h3>
+      <p class="small">We calculate shipping using package weight and destination. This starter app provides a local estimate calculator.</p>
+    </div>
+    <div class="card" style="flex:1;min-width:280px;">
+      <h3 style="margin:0">Payments</h3>
+      <p class="small">Demo site — integrate Stripe or PayPal for live payments.</p>
+    </div>
+  </div>
+</main>
+
+<!-- Cart panel -->
+<aside id="cart" class="cart-panel" style="display:none">
+  <div class="cart-header">
+    <strong>Your Cart</strong>
+    <div>
+      <button id="clear-cart" class="small">Clear</button>
+      <button id="close-cart" class="small">Close</button>
+    </div>
+  </div>
+  <div class="cart-list" id="cart-list"></div>
+  <div class="checkout">
+    <div class="small">Subtotal: <strong id="subtotal">$0.00</strong></div>
+    <label>Full name <input id="fullname" placeholder="Jane Doe"></label>
+    <label>Shipping address <textarea id="address" rows="2" placeholder="Street, Apt, City, State, ZIP, Country"></textarea></label>
+    <label>Destination country
+      <select id="country">
+        <option value="US">United States</option>
+        <option value="CA">Canada</option>
+        <option value="GB">United Kingdom</option>
+        <option value="DE">Germany</option>
+        <option value="KE">Kenya</option>
+      </select>
+    </label>
+    <label>Package weight (kg) <input id="weight" type="number" step="0.1" value="1"></label>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button id="estimate" class="add" style="flex:1">Get DHL Estimate</button>
+      <button id="checkout" style="flex:1;border-radius:8px;background:#222;color:#fff;border:none;cursor:pointer">Place Order (Demo)</button>
+    </div>
+    <div style="margin-top:10px" id="estimate-result" class="small"></div>
+  </div>
+</aside>
+
+<!-- Product modal -->
+<div id="product-modal">
+  <div class="modal-content">
+    <button id="close-modal">X</button>
+    <div style="position:relative;">
+      <img id="modal-main-img" src="" alt="">
+      <button id="prev-img">&#10094;</button>
+      <button id="next-img">&#10095;</button>
+    </div>
+    <div id="thumbnails"></div>
+    <h2 id="modal-title"></h2>
+    <div class="small muted" id="modal-category"></div>
+    <div class="price" id="modal-price"></div>
+    <p id="modal-description" class="small"></p>
+  </div>
+</div>
+
+<footer>
+  © <span id="year"></span> KenyaCrafts — Built with ❤️.
+</footer>
+
+<script>
+// --- Products & Cart Logic ---
+let products = JSON.parse(localStorage.getItem('kenyacrafts_products')) || [];
+const productsEl = document.getElementById('products');
+
+function renderList(filter){
+  productsEl.innerHTML = '';
+  const filtered = filter ? products.filter(p=>p.category===filter) : products;
+  const c = getCart();
+  filtered.forEach(p=>{
+    const card = document.createElement('div');
+    card.className='card';
+    const inCart = c.find(i=>i.id===p.id);
+    card.innerHTML = `
+      <div class="imgwrap"><img loading="lazy" src="${p.img}" alt="${p.title}"></div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><strong>${p.title}</strong><div class="price">$${p.price.toFixed(2)}</div></div>
+        <div class="small muted">Category: ${p.category}</div>
+        <p class="small" style="margin:8px 0 0 0">Handmade, one-of-a-kind. Add to cart to order.</p>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="add ${inCart?'added':''}" data-id="${p.id}">${inCart?'Added to cart':'Add to cart'}</button>
+        <button class="small" onclick="viewProduct(${p.id})">View</button>
+      </div>
+    `;
+    productsEl.appendChild(card);
+  });
+}
+
+// Cart Functions
+const cartKey='kenyacrafts_cart_v1';
+function getCart(){return JSON.parse(localStorage.getItem(cartKey)||'[]');}
+function saveCart(c){localStorage.setItem(cartKey,JSON.stringify(c)); updateCartCount();}
+function addToCart(id){const p=products.find(x=>x.id===id); if(!p) return; let c=getCart(); if(c.find(i=>i.id===id)) return; c.push({id:p.id,title:p.title,price:p.price,img:p.img,qty:1}); saveCart(c); renderCart(); updateButtonState();}
+function removeFromCart(id){let c=getCart(); c=c.filter(i=>i.id!==id); saveCart(c); renderCart(); updateButtonState();}
+function changeQty(id,delta){let c=getCart(); const it=c.find(i=>i.id===id); if(!it) return; it.qty=Math.max(1,it.qty+delta); saveCart(c); renderCart();}
+function clearCart(){localStorage.removeItem(cartKey); renderCart(); updateCartCount(); updateButtonState();}
+function updateCartCount(){const c=getCart(); const count=c.reduce((s,i)=>s+i.qty,0); document.getElementById('cart-count').innerText=count;}
+function renderCart(){const list=document.getElementById('cart-list'); list.innerHTML=''; const c=getCart(); if(c.length===0){list.innerHTML='<div class="small">Your cart is empty.</div>'; document.getElementById('subtotal').innerText='$0.00'; return;} c.forEach(item=>{const el=document.createElement('div'); el.className='cart-item'; el.innerHTML=`<img src="${item.img}" alt="${item.title}"><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center"><div>${item.title}</div><div class="small price">$${(item.price*item.qty).toFixed(2)}</div></div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><div class="qty"><button onclick="changeQty(${item.id},-1)">-</button><div style="padding:6px">${item.qty}</div><button onclick="changeQty(${item.id},1)">+</button></div><button class="small" onclick="removeFromCart(${item.id})">Remove</button></div></div>`; list.appendChild(el); }); const subtotal=c.reduce((s,i)=>s+i.qty*i.price,0); document.getElementById('subtotal').innerText='$'+subtotal.toFixed(2);}
+function updateButtonState(){const c=getCart(); document.querySelectorAll('.add').forEach(btn=>{const id=Number(btn.dataset.id); if(c.find(i=>i.id===id)){btn.innerText='Added to cart'; btn.classList.add('added');} else {btn.innerText='Add to cart'; btn.classList.remove('added');}});}
+document.addEventListener('click',e=>{if(e.target.matches('.add') && !e.target.classList.contains('added')) addToCart(Number(e.target.dataset.id));})
+document.getElementById('open-cart').addEventListener('click',()=>{document.getElementById('cart').style.display='block'; renderCart();});
+document.getElementById('close-cart').addEventListener('click',()=>document.getElementById('cart').style.display='none');
+document.getElementById('clear-cart').addEventListener('click',()=>{if(confirm('Clear cart?')) clearCart();})
+
+// Product Modal with Thumbnails
+let currentImages=[], currentIndex=0;
+function viewProduct(id){
+  const p=products.find(x=>x.id===id); if(!p) return;
+  document.getElementById('modal-title').innerText=p.title;
+  document.getElementById('modal-category').innerText="Category: "+p.category;
+  document.getElementById('modal-price').innerText="$"+p.price.toFixed(2);
+  document.getElementById('modal-description').innerText=p.description || "Handmade, one-of-a-kind.";
+  currentImages=[p.img].concat(p.otherImages||[]);
+  currentIndex=0;
+  document.getElementById('modal-main-img').src=currentImages[currentIndex];
+
+  const thumbsEl=document.getElementById('thumbnails');
+  thumbsEl.innerHTML='';
+  currentImages.forEach((img,i)=>{
+    const t=document.createElement('img'); t.src=img;
+    if(i===0) t.classList.add('active');
+    t.addEventListener('click',()=>{currentIndex=i; document.getElementById('modal-main-img').src=img; document.querySelectorAll('#thumbnails img').forEach(im=>im.classList.remove('active')); t.classList.add('active');});
+    thumbsEl.appendChild(t);
+  });
+
+  document.getElementById('product-modal').style.display='flex';
+}
+document.getElementById('prev-img').addEventListener('click',()=>{if(currentImages.length===0) return; currentIndex=(currentIndex-1+currentImages.length)%currentImages.length; document.getElementById('modal-main-img').src=currentImages[currentIndex]; updateActiveThumb();});
+document.getElementById('next-img').addEventListener('click',()=>{if(currentImages.length===0) return; currentIndex=(currentIndex+1)%currentImages.length; document.getElementById('modal-main-img').src=currentImages[currentIndex]; updateActiveThumb();});
+document.getElementById('close-modal').addEventListener('click',()=>document.getElementById('product-modal').style.display='none');
+function updateActiveThumb(){document.querySelectorAll('#thumbnails img').forEach((t,i)=>{t.classList.toggle('active',i===currentIndex)});}
+
+// Filters
+document.getElementById('view-all').addEventListener('click',()=>renderList());
+document.getElementById('view-arts').addEventListener('click',()=>renderList('Artifacts'));
+document.getElementById('view-wears').addEventListener('click',()=>renderList('African Wears'));
+
+// DHL Estimate & Checkout
+const dhlBase={US:12.5,CA:13.5,GB:14,DE:14,KE:4};
+function estimateShipping(country,weight){const rate=dhlBase[country]||18; const fee=8.5; return rate*Math.max(0.1,weight)+fee;}
+document.getElementById('estimate').addEventListener('click',()=>{const country=document.getElementById('country').value; const weight=Number(document.getElementById('weight').value)||1; const est=estimateShipping(country,weight); document.getElementById('estimate-result').innerText=`Estimated DHL shipping to ${country}: $${est.toFixed(2)} (demo)`})
+document.getElementById('checkout').addEventListener('click',()=>{const fullname=document.getElementById('fullname').value.trim(); const address=document.getElementById('address').value.trim(); const country=document.getElementById('country').value; const weight=Number(document.getElementById('weight').value)||1; const c=getCart(); if(c.length===0){alert('Your cart is empty'); return;} if(!fullname || !address){alert('Please enter your full name and shipping address'); return;} const subtotal=c.reduce((s,i)=>s+i.qty*i.price,0); const shipping=estimateShipping(country,weight); const total=subtotal+shipping; alert(`Order summary:\n\nName: ${fullname}\nAddress: ${address}\nItems: ${c.length}\nSubtotal: $${subtotal.toFixed(2)}\nShipping (DHL estimate): $${shipping.toFixed(2)}\n\nTOTAL: $${total.toFixed(2)}\n\nThis is a demo.`); clearCart(); document.getElementById('cart').style.display='none';})
+
+document.getElementById('year').innerText=new Date().getFullYear();
+renderList(); updateCartCount(); updateButtonState();
+</script>
+</body>
+</html>
